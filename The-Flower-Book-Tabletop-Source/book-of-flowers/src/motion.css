@@ -1,0 +1,35 @@
+/* A layered sheet with a curved lip and a soft moving penumbra. */
+#fold{pointer-events:none;z-index:5}
+#fold .flap,#fold .leaf-shadow,#fold .leaf-shade,#fold .edge-light{position:absolute;inset:0}
+#fold .paper{transform-origin:0 0;will-change:transform,clip-path;box-shadow:inset 0 0 3px #965e3342,inset 1px 0 2.8cqh #99502a21}
+#fold .edge-light{background:var(--band);opacity:var(--lift)}
+#fold .verso :is(.left,.right){opacity:.085;filter:sepia(1)}
+#fold .verso .frame{opacity:.4}
+#fold .ribbon{display:none}
+#volume.turning #spread .ribbon{z-index:7}
+#volume.turning #spread{pointer-events:none}
+#volume.turning #fold button{transition:none}
+#volume.turning #fold [data-print=picture]{transform:scale(.945)}
+#fold .flap .paper:before{opacity:.17}
+
+/* A light curl follows the mouse to the nearest corner of the free edge. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .hotspot.back{transform:scaleX(-1)}
+  .hotspot.upper{scale:1 -1}
+  .hotspot:before,.hotspot:after{
+    content:'';position:absolute;right:0;bottom:0;width:6.2cqh;height:7.1cqh;
+    transform-origin:100% 100%;transform:scale(0);opacity:0;
+    transition:transform .37s cubic-bezier(.17,.84,.3,1),opacity .21s ease-out;
+  }
+  .hotspot:before{
+    background:linear-gradient(135deg,transparent 33%,#72431a52 48%,#c6aa77 51%,#f6e7c9 73%);
+    border-radius:0 0 .7cqh;
+  }
+  .hotspot:after{
+    clip-path:polygon(100% 0,84% 24%,52% 43%,27% 60%,16% 79%,0 100%,100% 0);
+    background:linear-gradient(125deg,#bc9258 27%,#fffdf6 49%,#e5cfad 69%);
+  }
+  #volume:not(.turning) .hotspot:hover:before,#volume:not(.turning) .hotspot:hover:after{
+    opacity:1;transform:scale(1)
+  }
+}

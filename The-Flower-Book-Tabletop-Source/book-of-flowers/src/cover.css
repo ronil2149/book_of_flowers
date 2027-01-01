@@ -1,0 +1,17 @@
+.emblem svg { width: 100%; height: 100%; overflow: visible; }
+.emblem .paper { stroke: rgba(216,179,106,0.8); stroke-width: 1.4; stroke-linejoin: round; }
+.emblem .paper.back-l, .emblem .paper.back-r { fill: rgba(233,183,196,0.34); }
+.emblem .paper.back-c { fill: rgba(243,231,211,0.30); }
+.emblem .paper.front-l, .emblem .paper.front-r { fill: rgba(216,164,178,0.52); }
+.emblem .paper.front-c { fill: rgba(243,231,211,0.62); }
+.emblem .paper-fold { fill: none; stroke: rgba(150,100,70,0.45); stroke-width: 1.2; }
+.emblem .euca { fill: #5d7d63; stroke: rgba(220,235,210,0.55); stroke-width: 1; }
+.emblem .euca-stem { fill: none; stroke: #4d6b3a; stroke-width: 2.4; }
+.emblem .leaf { fill: #33502c; stroke: rgba(216,179,106,0.55); stroke-width: 1.2; }
+.emblem .bloom ellipse, .emblem .bloom path { stroke-width: 1.25; stroke-linejoin: round; }
+.emblem .breath line { stroke: rgba(220,235,210,0.5); stroke-width: 1; }
+.emblem .breath circle { fill: #fdf6ec; stroke: rgba(190,150,110,0.6); stroke-width: 0.7; }
+.emblem .bow { fill: #a31630; stroke: rgba(255,205,185,0.85); stroke-width: 1.4; }
+.emblem .bow-knot { fill: #c22a3f; stroke: rgba(255,205,185,0.9); }
+.emblem .bow-tail { fill: #7e1226; stroke: rgba(255,205,185,0.6); stroke-width: 1.2; }
+
