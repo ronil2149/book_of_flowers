@@ -80,7 +80,7 @@ export class Table {
   private paint() {
     const p = motion.progress
     const scale = (target: number) => 1 + (target - 1) * p
-    volume.style.transform = `perspective(${this.depth}px) translateY(${this.shift * p}px) rotateX(${this.tilt * p}deg) scale(${scale(this.scaleX)},${scale(this.scaleY)})`
+    volume.style.transform = `perspective(${this.depth}px) translateY(${this.shift * p}px) rotateX(calc(${this.tilt * p}deg - var(--closed,0)*${this.tilt-30}deg)) scale(${scale(this.scaleX)},${scale(this.scaleY)})`
     volume.style.setProperty('--down', String(p))
     // Phones open from a single leaf to a spread. Fade the type out before
     // reflowing it. The desktop book retains its original lettering throughout.
@@ -158,6 +158,14 @@ export class Table {
     }
     this.animation = gsap.delayedCall(duration * 0.69, grow)
     this.move = gsap.to(motion, { progress: 1, duration, ease: 'power2.inOut', onUpdate: () => this.paint() })
+  }
+  replacePrint(){
+    if(!this.active || !this.bouquet)return
+    const image=this.stage.still()
+    for(const node of [this.original,this.plate]){
+      const picture=node?.querySelector<HTMLImageElement>('[data-print=picture] img,.etching img')
+      if(picture)picture.src=image
+    }
   }
   leave(done: () => void) {
     if (!this.active) {

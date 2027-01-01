@@ -21,6 +21,70 @@ export function imprint(src: string) {
   return copy
 }
 
+// On a touch screen, keep the original paper and move only the printed
+// content and a single shaded crease. Never read pixels during a swipe.
+function softTurn(direction: number, change: () => void, end: () => void, grab: number) {
+  const pages = Array.from(sheet.querySelectorAll<HTMLElement>('.left,.right'))
+  const shade = document.createElement('div')
+  shade.className = 'silk-fold'
+  sheet.classList.add('touch-swipe')
+  sheet.append(shade)
+  sheet.parentElement!.classList.add('turning')
+  for (const page of pages) page.style.willChange = 'transform,opacity'
+  let frame = 0, finished = false, flipped = false
+  const state = { t: 0 }
+  function paint() {
+    frame = 0
+    const t = state.t, amount = t <= 1 ? t : 2 - t
+    const shift = (t <= 1 ? -1 : 1) * direction * amount
+    const transform = 'translate3d(' + 9 * shift + '%,0,0) scaleX(' + (1 - 0.135 * amount) + ') skewY(' +
+      (grab - 0.5) * shift * 3.2 + 'deg)'
+    for (const page of pages) {
+      page.style.transform = transform
+      page.style.opacity = String(1 - amount * amount)
+    }
+    shade.style.transform = 'translate3d(' + (1 - t) * direction * 172 + '%,0,0) skewX(' +
+      (grab - 0.5) * direction * 12 + 'deg) scaleX(' + direction + ')'
+    shade.style.opacity = String(amount)
+  }
+  const done = () => {
+    for (const page of pages) {
+      page.style.removeProperty('transform')
+      page.style.removeProperty('opacity')
+      page.style.removeProperty('will-change')
+    }
+    shade.remove()
+    sheet.classList.remove('touch-swipe')
+    sheet.parentElement!.classList.remove('turning')
+    end()
+  }
+  return {
+    drag(p: number, _dy = 0) {
+      if (finished) return
+      state.t = Math.min(0.94, Math.max(0, p * 1.6))
+      if (!frame) frame = requestAnimationFrame(paint)
+    },
+    finish(go: boolean) {
+      if (finished) return
+      finished = true
+      cancelAnimationFrame(frame)
+      const from = state.t
+      return gsap.to(state, {
+        t: go ? 2 : 0, duration: go ? 0.38 - 0.16 * from : 0.10 + from * 0.15,
+        ease: go && from === 0 ? 'sine.inOut' : 'power1.out',
+        onUpdate() {
+          if (go && !flipped && state.t >= 1) {
+            flipped = true
+            change()
+          }
+          paint()
+        },
+        onComplete: done,
+      })
+    },
+  }
+}
+
 export function turn(
   direction: number,
   change: () => void,
@@ -30,6 +94,7 @@ export function turn(
   grab = 1,
 ) {
   const single = getComputedStyle(sheet.querySelector('.gutter')!).display === 'none'
+  if (single || matchMedia('(pointer: coarse)').matches) return softTurn(direction, change, end, grab)
   const front = imprint(still())
   change()
   const back = single ? (front.cloneNode(true) as HTMLElement) : imprint(still())
@@ -107,7 +172,7 @@ export function turn(
     finish(go: boolean) {
       cancelAnimationFrame(raf)
       const remaining = go ? 1 - state.p : state.p
-      gsap.to(state, {
+      return gsap.to(state, {
         p: go ? 1 : 0,
         dy: 0,
         duration: reduceMotion.matches ? 0 : 0.36 + 0.64 * remaining,

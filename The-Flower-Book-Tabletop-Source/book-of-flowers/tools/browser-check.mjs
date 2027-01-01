@@ -1,0 +1,103 @@
+// Optional. Run npm run build and follow README.md for Playwright setup.
+import { createRequire } from 'node:module'
+import assert from 'node:assert/strict'
+const {chromium}=createRequire(import.meta.url)('playwright')
+const file=new URL('../dist/index.html',import.meta.url)
+const browser=await chromium.launch({
+  executablePath:process.env.CHROMIUM_PATH||undefined,
+  args:['--disable-dev-shm-usage','--enable-unsafe-swiftshader',...(process.argv.includes('--software')?['--disable-webgl']:[])],
+})
+const errors=[]
+try {
+  const page=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:390,height:844},deviceScaleFactor:1})
+  page.setDefaultTimeout(90000)
+  page.on('pageerror',error=>errors.push(error.message))
+  page.on('console',entry=>{if(entry.type()==='error')errors.push(entry.text())})
+  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Unexpected network request')})
+  await page.context().setOffline(true)
+  const tap=selector=>page.locator(selector).tap()
+  const text=selector=>page.locator(selector).textContent()
+  const settled=()=>page.waitForFunction(()=>!document.querySelector('.turning'))
+  const bloom=()=>page.waitForSelector('#macro.ready')
+  await page.goto(file.href)
+  await page.waitForFunction(()=>document.querySelector('#name').textContent==='Red Rose')
+  const cdp=await page.context().newCDPSession(page)
+  const touch=(type,points=[])=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y],id)=>({x,y,id}))})
+  const drag=async (a,b,cancel=false)=>{
+    await touch('touchStart',[[a,400]])
+    for(let i=1;i<=5;i++)await touch('touchMove',[[a+(b-a)*i/5,402]])
+    await touch(cancel?'touchCancel':'touchEnd')
+  }
+  await drag(310,97,true)
+  await settled()
+  assert.equal(await text('#name'),'Red Rose')
+  await drag(310,97)
+  await settled()
+  assert.equal(await text('#name'),'Peony')
+  await drag(97,310)
+  await settled()
+  for(let i=0;i<3;i++){
+    await drag(310,97)
+    await drag(97,310)
+    await settled()
+    assert.equal(await text('#name'),'Red Rose')
+  }
+  console.log('Touch cancel, next, previous and three rapid reversals passed')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  for (let i=0;i<51;i++) {
+    if(i)await page.evaluate(()=>document.getElementById('next').click())
+    assert.equal(Number(await text('#page span:first-child')),i+1)
+    const overlaps=await page.evaluate(()=>{
+      const rect=id=>document.getElementById(id).getBoundingClientRect()
+      const lines=['plate','name','latin','portrait','tip','verse','meaning','pick']
+      return lines.filter((id,i)=>i && rect(lines[i-1]).bottom>rect(id).top+1)
+    })
+    assert.deepEqual(overlaps,[],await text('#name'))
+  }
+  assert.equal(await text('#pageTotal'),'52')
+  await tap('#next')
+  assert.equal(await text('#name'),'Golden Rose')
+  console.log('All 51 pages and the bonus rose passed')
+  await page.keyboard.press('Home')
+  const add='#pick [data-step="1"]'
+  for(let i=0;i<7;i++)await tap(add)
+  await tap('#index')
+  await tap('[data-page="4"]')
+  assert.equal(await text('#name'),'Chamomile')
+  await tap(add)
+  await tap(add)
+  assert.equal(await text('#count'),'9')
+  await tap('#portrait')
+  await bloom()
+  await touch('touchStart',[[160,300],[220,300]])
+  for(let i=1;i<=5;i++)await touch('touchMove',[[160-9*i,300],[220+9*i,300]])
+  await touch('touchEnd')
+  assert.ok(parseFloat(await text('#lifeSize'))>2)
+  await tap('#lifeSize')
+  await tap('#basket')
+  assert.equal(await page.locator('.entry').count(),2)
+  await tap('#tailor')
+  await tap('[data-value="basket"]')
+  await tap('[data-key="eucalyptus"]')
+  await page.locator('#tag').fill('Seven Sundays')
+  await tap('#useDesign')
+  await page.waitForSelector('body.show-bouquet.tabletop')
+  await bloom()
+  await tap('#moveFlower')
+  await tap('#handles button:first-child')
+  await tap('#handles button:last-child')
+  await page.waitForFunction(()=>document.querySelector('#handles button:first-child')?.getAttribute('aria-label')?.includes('Chamomile'))
+  await tap('#moveFlower')
+  await tap('#cinema')
+  await page.waitForSelector('body.bound')
+  await tap('#encore')
+  await tap('#return')
+  await page.waitForSelector('body:not(.tabletop)')
+  await page.reload()
+  await page.waitForFunction(()=>document.querySelector('#count').textContent==='9')
+  assert.equal(await text('#pageTotal'),'52')
+  assert.deepEqual(errors,[])
+  console.log('Offline zoom, counts, basket, stem exchange, ending and reload passed')
+}finally{
+  await browser.close()
+}

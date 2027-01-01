@@ -5,8 +5,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { flowers } from '../src/catalog.ts'
 import { createFlower, disposeTree } from '../src/botany.ts'
 
-test('the book contains 50 unique, complete entries', () => {
-  assert.equal(flowers.length, 50)
+test('the book contains 51 unique, complete entries', () => {
+  assert.equal(flowers.length, 51)
+  assert.equal(flowers[4].id, 'chamomile')
   assert.equal(new Set(flowers.map((x) => x.id)).size, flowers.length)
   for (const f of flowers) {
     for (const field of ['name', 'id', 'latin', 'verse', 'meaning', 'form']) assert.ok(f[field].length, f.name)

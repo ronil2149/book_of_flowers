@@ -1,129 +1,37 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { gsap } from 'gsap'
+import { Visitors } from './visitors.ts'
+import { arrangement, ease, type Design } from './arrangement.ts'
 import wrapUrl from './wrap.glb?url'
-import { createFlower, disposeTree } from './botany.ts'
+import { createFlower, disposeTree, breeze } from './botany.ts'
 import { softwareRender } from './fallback.ts'
 import type { Flower } from './catalog.ts'
 
 export const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const wrap = new GLTFLoader().loadAsync(wrapUrl).then((file) => file.scene)
-const clamp = (x: number) => Math.min(1, Math.max(0, x))
-const ease = (x: number) => 1 - (1 - clamp(x)) ** 3
-const up = new T.Vector3(0, 1, 0)
-
-// Each concentric ring has capacity in proportion to its circumference.
-// A phase offset keeps neighboring rings from hiding one another.
-function domeSlot(i: number, n: number) {
-  if (i === 0) return new T.Vector3(0, 1.93, 1.55)
-  const rings = Math.max(2, Math.round(Math.sqrt((n - 1) / 3.1)))
-  let start = 1
-  for (let k = 1; k <= rings; k++) {
-    const end = 1 + Math.round(((n - 1) * k * (k + 1)) / (rings * (rings + 1)))
-    if (i < end) {
-      const t = (k + 0.14) / (rings + 0.14)
-      const a = ((i - start) * Math.PI * 2) / (end - start) + k * 2.4
-      const y = t * Math.sin(a)
-      return new T.Vector3((1.42 + n * 0.004) * t * Math.cos(a), 2.17 + 1.1 * y, 1.11 - 0.88 * t * t - 0.62 * y)
-    }
-    start = end
-  }
-  throw new RangeError('Flower outside bouquet')
-}
-
-function arrangement(flowers: Flower[], paper: T.Group) {
-  const root = new T.Group(),
-    n = flowers.length
-  const paperSize = n === 1 ? 0.79 : 1
-  const paperBag = paper.clone()
-  const bow = paperBag.getObjectByName('Bow')!
-  const ribbon = paperBag.getObjectByName('Ribbon')!
-  root.add(paperBag)
-  const group = new T.Group()
-  root.add(group)
-  const blooms = flowers.map((f, i) => {
-    const model = createFlower(f, n > 7),
-      { head, stalk } = model
-    const len = head.position.length()
-    const radius = n === 1 ? 0.92 : n === 2 ? 0.8 : n === 3 ? 0.77 : Math.min(0.705, 1.8 / Math.sqrt(n))
-    const target = n > 10 ? domeSlot(i, n) : new T.Vector3()
-    if (n === 1) target.set(0, 1.71, 0.24)
-    if (n === 2) target.set(i === 0 ? -0.68 : 0.68, i === 0 ? 2.04 : 1.84, i ? 0.53 : 0.19)
-    if (n === 3)
-      target.set(
-        ...([
-          [0, 2.45, -0.15],
-          [-0.81, 1.73, 0.38],
-          [0.79, 1.61, 0.57],
-        ][i] as [number, number, number]),
-      )
-    if (n === 4 || n === 5) {
-      if (i === 0) target.set(0, 1.55, 0.92)
-      else
-        target.set(
-          1.14 * Math.cos(((i - 1) * Math.PI) / (n - 2)),
-          1.78 + 0.84 * Math.sin(((i - 1) * Math.PI) / (n - 2)),
-          0.05,
-        )
-    }
-    if (n >= 6 && n <= 10) {
-      if (!i) target.set(0, 1.87, 1.12)
-      else {
-        const angle = ((i - 1) * 2 * Math.PI) / (n - 1) + Math.PI * 0.5
-        target.set(1.25 * Math.cos(angle), 2.08 + 0.89 * Math.sin(angle), 0.32 - 0.56 * Math.sin(angle))
-      }
-    }
-    const vertical = ['lavender', 'spike', 'bell'].includes(f.form)
-    if (vertical) {
-      target.y += radius * 0.52
-      target.z += 0.19
-    }
-    const size = radius * (0.96 + 0.06 * Math.cos(i * 17)) * (vertical ? 1.24 : 1)
-    const axis = target.clone().normalize()
-    const bundle = new T.Group()
-    bundle.name = f.name
-    group.add(bundle)
-    head.position.copy(target)
-    head.rotation.y += target.x * 0.25
-    head.rotation.z = -target.x * (vertical ? 0.34 : 0.23)
-    head.rotation.x += vertical ? 0 : 0.158
-    head.scale.setScalar(size)
-    stalk.quaternion.setFromUnitVectors(up, axis)
-    stalk.scale.set(size * 0.52, target.length() / len, size * 0.52)
-    bundle.add(stalk, head)
-    return { bundle, head, size }
-  })
-  function reveal(t: number, base = 0) {
-    const opening = ease((t - 0.23) / 0.48)
-    root.position.y = base * opening
-    paperBag.scale.set(
-      paperSize * (0.07 + 0.93 * opening),
-      paperSize * (0.04 + 0.96 * opening),
-      paperSize * opening,
-    )
-    bow.scale.setScalar(ease((t - 0.75) / 0.23))
-    ribbon.scale.setScalar(ease((t - 0.62) / 0.22))
-    paperBag.visible = t > 0.23
-    blooms.forEach(({ bundle, head, size }, i) => {
-      const local = (t - (0.33 * i) / n) / 0.43
-      bundle.visible = local > 0
-      bundle.scale.setScalar(0.025 + 0.975 * ease(local))
-      bundle.rotation.z = 0.34 * (1 - ease(local))
-      head.scale.setScalar(size * (0.23 + 0.77 * ease((local - 0.15) * 1.17)))
-    })
-    root.rotation.y = (1 - t) * -0.58
-    root.rotation.x = 0.065
-  }
-  reveal(1)
-  return { root, group, reveal }
-}
-
 export class Stage {
   scene = new T.Scene()
   camera = new T.OrthographicCamera(-2, 2, 2, -2, 0.01, 80)
+  private visitors = new Visitors()
+  private species?:Flower
+  private light=new T.DirectionalLight(0xfff6e4,2.7)
+  private rim=new T.DirectionalLight(0xffecd3,1.7)
+  private sky=new T.HemisphereLight(0xfff8f0,0xe4d8c6,1.37)
+  private lightLevel=2.7
+  private environment='golden'
+  private wind=1
+  private running=0
+  private lastTick=0
+  private lastShadow=0
+  private focalY=2.1
+  private pan=new T.Vector2()
   private gl?: T.WebGLRenderer
   private canvas: HTMLCanvasElement
   private slot: HTMLElement
+  private readonly touch = matchMedia('(pointer: coarse)')
+  private print?: Flower
+  private prepared=new Map<string,{model:ReturnType<typeof createFlower>,box:T.Box3}>()
   private sceneRoot = new T.Group()
   private subject?: ReturnType<typeof createFlower>
   private display?: ReturnType<typeof arrangement>
@@ -144,12 +52,11 @@ export class Stage {
     this.slot = slot
     this.callback = onChange
     this.camera.position.set(0, 0, 10)
-    this.scene.add(this.sceneRoot, new T.HemisphereLight(0xfff7f1, 0xffd4be, 1.69))
-    const light = new T.DirectionalLight(0xfffbf4, 2.44),
-      rim = new T.DirectionalLight(0xffe4cc, 1.27)
-    light.position.set(-3, 5, 6)
-    rim.position.set(4, 3, -4)
-    this.scene.add(light, rim)
+    this.scene.add(this.sceneRoot,this.visitors.root,this.sky,this.light,this.rim)
+    this.light.position.set(-4.7,5,5.4)
+    this.rim.position.set(4,3,-4)
+    reduceMotion.addEventListener('change',()=>{this.visitors.reset();this.draw();this.wake()})
+    document.addEventListener('visibilitychange',()=>this.wake())
     this.canvas = document.createElement('canvas')
     try {
       const context = this.canvas.getContext('webgl2', { alpha: true, antialias: true })
@@ -170,19 +77,55 @@ export class Stage {
     new ResizeObserver(() => this.resize()).observe(slot)
     this.resize()
   }
-  private resize() {
+  illuminate(place:string,season:string){
+    this.environment=place
+    const [key, cool, fill, level, wind] = ({
+      golden:[0xfff4df,0xffcf83,0xfff1de,2.64,0.85],
+      rain:[0xe8f6ff,0x93c9ff,0xebf5ff,2.41,1.18],
+      midnight:[0xffcf9b,0x8ac9ff,0xc7ccf8,2.19,0.43],
+      morning:[0xfffcec,0xc5ffd3,0xf3ffeb,2.7,1.02]
+    }[place] || [0xfff4df,0xffcf83,0xfff1de,2.64,0.85])
+    this.lightLevel=this.light.intensity=level
+    this.light.color.setHex(key)
+    this.rim.color.setHex(cool)
+    this.rim.intensity=place==='midnight'?2.9:1.9
+    this.light.position.set(-4.7,place==='midnight'?0.2:5,5.4)
+    this.sky.color.setHex(fill)
+    this.sky.groundColor.setHex(season==='winter'?0xddeeff:season==='autumn'?0xffbb8d:0xe4d8c6)
+    this.wind=wind*(season==='autumn'?1.22:.92)
+    this.draw()
+  }
+  private wake(){
+    if(this.running || !this.grounded || !this.opened || this.busy || document.hidden || reduceMotion.matches || !this.gl)return
+    const tick=(ms:number)=>{
+      this.running=0
+      if(!this.grounded||!this.opened||this.busy||document.hidden||reduceMotion.matches||!this.gl)return
+      // Idle pollen and wing movement get a lower refresh rate than manipulation.
+      const dt=this.display ? (this.touch.matches?95:63) : (this.touch.matches?54:36)
+      if(ms-this.lastTick>=dt && !this.pending && !document.querySelector('dialog[open],body.moving,body.epilogue.bound')){
+        this.lastTick=ms
+        this.visitors.tick(ms/1000,this.subject?.head)
+        this.paint()
+      }
+      this.running=requestAnimationFrame(tick)
+    }
+    this.running=requestAnimationFrame(tick)
+  }
+  private resize(render=true) {
     const w = this.slot.clientWidth,
       h = this.slot.clientHeight
     if (!w || !h) return
-    this.pixelScale = this.gl ? Math.min(2, Math.max(1.35, devicePixelRatio)) : Math.min(1.4, devicePixelRatio)
+    this.pixelScale = this.gl ? Math.min(this.touch.matches ? (this.grounded ? 1.65 : 1.45) : 2, Math.max(1.25, devicePixelRatio)) : Math.min(1.4, devicePixelRatio)
     this.setSize(Math.round(w * this.pixelScale), Math.round(h * this.pixelScale))
-    this.paint()
+    if(render)this.paint()
   }
   private setSize(w: number, h: number) {
-    if (this.gl) this.gl.setSize(w, h, false)
-    else {
-      this.canvas.width = w
-      this.canvas.height = h
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      if (this.gl) this.gl.setSize(w, h, false)
+      else {
+        this.canvas.width = w
+        this.canvas.height = h
+      }
     }
     const aspect = w / h,
       half = Math.max(this.height, this.width / aspect) / 2,
@@ -191,14 +134,21 @@ export class Stage {
     c.bottom = -half
     c.left = -half * aspect
     c.right = half * aspect
-    c.position.y = this.grounded ? 0.88 * half : this.offset
+    c.position.x=this.pan.x
+    const base=this.grounded ? 0.88 * half : this.offset
+    c.position.y=(c.zoom>1?this.focalY:base)+this.pan.y
     c.updateProjectionMatrix()
   }
   private paint() {
     if (!this.canvas.width || !this.canvas.height) return
+    const ms=performance.now()
+    const moving=this.grounded&&this.opened&&!reduceMotion.matches
+    breeze(ms/1000,moving?this.wind:0)
+    this.light.intensity=this.lightLevel*(moving&&this.environment==='midnight'?1+.033*Math.sin(ms*.006)+.019*Math.sin(ms*.011):1)
     if (this.gl) this.gl.render(this.scene, this.camera)
     else softwareRender(this.canvas, this.scene, this.camera)
-    if (this.pressedShadow && this.grounded && this.opened) {
+    if (this.pressedShadow && this.grounded && this.opened && this.camera.zoom===1 && (ms-this.lastShadow>(this.busy?90:180)||!moving)) {
+      this.lastShadow=ms
       // Project the rendered silhouette back across the page. Its foot
       // stays put while individual leaves and petals follow the reader's drag.
       const shadow = this.pressedShadow,
@@ -223,14 +173,48 @@ export class Stage {
       })
     }
   }
+  get zoom(){return this.camera.zoom}
+  magnify(value:number,dx=0,dy=0){
+    if(!this.opened || this.busy)return
+    this.camera.zoom=T.MathUtils.clamp(value,1,4.5)
+    const c=this.camera
+    const maxX=c.right*(1-1/c.zoom),maxY=c.zoom>1?c.top:0
+    const world=(c.right-c.left)/(Math.max(1,this.slot.clientWidth)*c.zoom)
+    this.pan.set(T.MathUtils.clamp(this.pan.x-dx*world,-maxX,maxX),T.MathUtils.clamp(this.pan.y+dy*world,-maxY*1.5,maxY))
+    this.setSize(this.canvas.width,this.canvas.height)
+    this.camera.updateMatrixWorld()
+    this.draw()
+    this.callback()
+  }
+  shed(n=15){
+    if(!reduceMotion.matches&&this.gl&&this.species&&!this.busy)this.visitors.shed(n)
+  }
+  private unzoom(){
+    this.camera.zoom=1
+    this.pan.set(0,0)
+  }
+  // Project the real stem positions through the current camera. This keeps
+  // hit targets aligned even if a bouquet is turned or magnified.
+  slots(){
+    if(!this.display)return []
+    const rect=this.canvas.getBoundingClientRect()
+    this.scene.updateMatrixWorld(true)
+    return this.display.group.children.map((bundle,i)=>{
+      const p=bundle.localToWorld(bundle.userData.face.clone()).project(this.camera)
+      return {x:rect.left+(p.x+1)*rect.width/2,y:rect.top+(1-p.y)*rect.height/2,i}
+    })
+  }
   ground(shadow?: HTMLCanvasElement) {
     this.grounded = !!shadow
     this.pressedShadow = shadow
     if (this.display) this.display.root.position.y = this.grounded ? -this.floor : 0
-    this.resize()
+    this.resize(false)
   }
   retract() {
     if (!this.opened) return
+    this.visitors.reset()
+    this.unzoom()
+    this.resize()
     this.transition?.pause()
     this.busy = true
     const pose = this.sceneRoot.rotation.clone()
@@ -252,30 +236,74 @@ export class Stage {
     ++this.sequence
     this.transition?.kill()
     if (this.subject) disposeTree(this.subject.root)
-    if (this.display) disposeTree(this.display.group)
-    this.subject = this.display = undefined
+    this.display?.dispose()
+    this.visitors.reset()
+    this.unzoom()
+    this.species=undefined
+    this.subject = this.display = this.print = undefined
     this.sceneRoot.clear()
     this.sceneRoot.rotation.set(0, 0, 0)
     this.opened = this.busy = false
   }
-  private frame(box: T.Box3, minimumWidth = 0) {
+  private frame(box: T.Box3, minimumWidth = 0, render=true) {
     this.height = (box.max.y - box.min.y) * 1.1
     this.width = Math.max(minimumWidth, Math.max(Math.abs(box.max.x), Math.abs(box.min.x)) * 2.18)
     this.offset = (box.max.y + box.min.y) * 0.5
-    this.resize()
+    this.resize(render)
+  }
+  // Only prepare the two neighbouring prints. Heavy tabletop geometry is
+  // never built during a turn, and the idle callbacks expire on navigation.
+  preload(neighbours:Flower[]){
+    if(!this.touch.matches || !window.requestIdleCallback)return
+    const token=this.sequence
+    for(const [key,entry] of this.prepared){
+      if(!neighbours.some(f=>f.id===key)){
+        disposeTree(entry.model.root)
+        this.prepared.delete(key)
+      }
+    }
+    const prepare=()=>{
+      if(this.sequence!==token || this.opened || document.hidden || !neighbours.length)return
+      const f=neighbours.shift()!
+      if(!this.prepared.has(f.id)){
+        const model=createFlower(f,true)
+        model.root.rotation.y=-.23
+        this.prepared.set(f.id,{model,box:new T.Box3().setFromObject(model.root,true)})
+      }
+      if(neighbours.length)window.requestIdleCallback(prepare)
+    }
+    window.requestIdleCallback(prepare)
   }
   show(f: Flower) {
     this.clear()
-    const model = (this.subject = createFlower(f))
+    this.species=f
+    if (this.touch.matches) this.print = f
+    const ready=this.print?this.prepared.get(f.id):undefined
+    if(ready)this.prepared.delete(f.id)
+    const model = (this.subject = ready?.model??createFlower(f, !!this.print))
     this.sceneRoot.add(model.root)
     // The initial impression is a full-sized, motionless print on the page.
     model.root.rotation.y = -0.23
-    this.frame(new T.Box3().setFromObject(model.root, true), 2.48)
+    this.frame(ready?.box??new T.Box3().setFromObject(model.root, true), 2.48)
     this.callback()
   }
   bloom() {
+    // The pop-up always uses the detailed folding mesh, including on a phone.
+    if (this.print && this.subject && !this.busy) {
+      const detailed = createFlower(this.print)
+      this.print = undefined
+      this.sceneRoot.remove(this.subject.root)
+      disposeTree(this.subject.root)
+      this.subject = detailed
+      this.sceneRoot.add(detailed.root)
+      this.frame(new T.Box3().setFromObject(detailed.root, true), 2.48,false)
+    }
     const model = this.subject
     if (!model || this.busy) return
+    this.visitors.reset()
+    this.unzoom()
+    this.focalY=model.head.position.y
+    this.resize(false)
     const state = { t: 0 },
       here = this.sceneRoot.rotation.y % (Math.PI * 2)
     this.busy = true
@@ -304,26 +332,45 @@ export class Stage {
       onUpdate: animate,
       onComplete: () => {
         this.busy = false
+        this.focalY=new T.Box3().setFromObject(model.head,true).getCenter(new T.Vector3()).y
+        if(this.gl && this.species && !reduceMotion.matches)this.visitors.settle(model.head,this.species)
         this.callback()
+        this.wake()
       },
     })
   }
-  async arrange(list: Flower[]) {
+  async arrange(list: Flower[], design:Design) {
     if (!list.length) return
     this.clear()
     const token = this.sequence,
       paper = await wrap
     if (token !== this.sequence) return
-    const display = (this.display = arrangement(list, paper))
+    const display = (this.display = arrangement(list, paper,design))
     this.sceneRoot.add(display.root)
     const box = new T.Box3().setFromObject(display.root, true)
     this.floor = box.min.y
-    this.frame(box, 3.65)
+    this.focalY=display.centreY-this.floor
+    this.frame(box, 3.65,false)
   }
-  replay() {
+  async restyle(list: Flower[],design:Design) {
+    if(!this.display||!list.length)return
+    const current=this.sceneRoot.rotation.clone()
+    await this.arrange(list,design)
+    if(!this.display)return
+    this.display.reveal(1,-this.floor)
+    this.sceneRoot.rotation.copy(current)
+    this.opened=true
+    this.lastShadow=0
+    this.draw()
+    this.wake()
+    this.callback()
+  }
+  revealBouquet() {
     const display = this.display
     if (!display) return
     this.transition?.kill()
+    this.unzoom()
+    this.resize(false)
     this.busy = true
     this.opened = true
     this.callback()
@@ -342,6 +389,7 @@ export class Stage {
       onComplete: () => {
         this.busy = false
         this.callback()
+        this.wake()
       },
     })
   }
@@ -354,7 +402,8 @@ export class Stage {
   }
   still() {
     this.paint()
-    return this.canvas.toDataURL('image/png')
+    try { return this.canvas.toDataURL('image/png') }
+    catch { return 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=' }
   }
   download() {
     if (!this.display) return
@@ -371,6 +420,8 @@ export class Stage {
     ctx.strokeStyle = '#b98b49'
     ctx.lineWidth = 2
     for (const p of [46, 57]) ctx.strokeRect(p, p, out.width - 2 * p, out.height - 2 * p)
+    const zoom=this.camera.zoom,pan=this.pan.clone()
+    this.unzoom()
     const wasGrounded = this.grounded
     this.grounded = false
     this.display.root.position.y = 0
@@ -387,7 +438,9 @@ export class Stage {
     ctx.fillText('A bouquet for you', 675, 1465)
     ctx.font = '500 23px Jost, sans-serif'
     ctx.fillStyle = '#8c642d'
-    ctx.fillText('✦     T H E   F L O W E R   B O O K     ✦', 675, 1541)
+    ctx.fillText('✦     F L O R I O G R A P H Y     ✦', 675, 1541)
+    this.camera.zoom=zoom
+    this.pan.copy(pan)
     this.grounded = wasGrounded
     this.display.root.position.y = this.grounded ? -this.floor : 0
     this.resize()

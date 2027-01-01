@@ -2,3 +2,6 @@ node_modules/
 dist/
 models/
 .DS_Store
+
+src/media/apocalypse.mp3
+public-book/

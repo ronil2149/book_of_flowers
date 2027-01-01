@@ -1,0 +1,63 @@
+/* A compact soundtrack line in the window panel. */
+#studio .song {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  margin-top:10px;
+  color:var(--wine);
+  text-align:left;
+}
+.song>div {flex:1;min-width:0}
+#songName {
+  font:600 21px/1.16 var(--serif);
+  display:block;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  overflow:hidden;
+}
+#songStatus {
+  display:block;
+  color:#754d35;
+  font-size:12px;
+  line-height:1.3;
+  margin-top:2px;
+}
+#chooseSong {
+  font:500 13px Jost,sans-serif;
+  min-height:36px;
+  padding:7px 13px;
+  border-radius:6px;
+  border:1px solid #aa72457d;
+  background:#fff9eb85;
+  white-space:nowrap;
+}
+#resetSong {width:32px;height:36px}
+.song [hidden] {display:none}
+#studio .levels button {min-height:28px}
+#studio .levels {padding-top:8px}
+@media(max-height:895px){
+  #studio .station:has(.song){padding-block:20px}
+  #studio .station:has(.song) h2{margin-bottom:12px}
+  #studio .scenes i{height:clamp(52px,8.5dvh,78px)}
+}
+@media(max-width:445px){
+  #studio .song{gap:4px}
+  #songName{font-size:19px}
+  #songStatus{font-size:11px}
+  #chooseSong{min-height:38px;font-size:12px;padding-inline:9px}
+}
+
+#mute3D{display:none;color:#edc889;min-width:29px}
+#mute3D[aria-pressed=false] .icon{transform:scaleY(.6);opacity:.7}
+@media(max-width:980px) {
+  .tabletop #mute3D{display:inline-flex}
+}
+@media(max-width:468px){
+  .tabletop #brand svg{display:none}
+  .tabletop header nav{gap:2px}
+  .tabletop #index,.tabletop #write{min-width:29px;padding:2px}
+}
+@media(max-width:390px) {
+  .tabletop #basket span{display:none}
+  .tabletop #basket .icon{display:block}
+}

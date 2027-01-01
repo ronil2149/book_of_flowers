@@ -74,3 +74,38 @@ body.tabletop :is(.browse,.finish){display:none}
   #deskActions #tip{font-size:9px}
 }
 @media(max-height:470px) and (max-width:625px){#deskActions #tip{display:none}}
+
+/* Keep the quantity controls together on the page, desk and printed copy. */
+.stepper{align-items:center;justify-content:space-between;gap:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.right .stepper,#deskActions #pick{padding:0 3px;pointer-events:auto}
+.stepper button{height:100%;min-height:36px;width:clamp(39px,2.55em,56px);font:500 1.28em/1 Jost,sans-serif;border-radius:50%;flex:none}
+.stepper span{min-width:2.2em;flex:1;text-align:center;padding:0 .45em}
+.stepper button:disabled{opacity:.44;cursor:default}
+.stepper button:enabled:active{transform:scale(.9);background:#d9ac6840}
+.stepper.action:hover{transform:none;filter:none}
+.entry .stepper{display:flex;color:var(--wine);border:1px solid #b98f5c66;border-radius:2em;font:500 15px Jost,sans-serif}
+.entry .stepper button{width:41px;height:42px}
+.entry .row{min-width:0;overflow-wrap:anywhere}
+@media(max-width:490px){
+  .entry{gap:4px}
+  .entry .row{gap:6px;font-size:18px;padding:9px 0}
+  .entry .row svg{width:22px}
+  .entry .stepper button{width:37px}
+  .entry .stepper span{padding:0 .15em;min-width:1.9em}
+  #deskActions #pick span{font-size:.9em;padding:0 .1em}
+  #deskActions #pick button{width:38px}
+}
+@media(max-width:370px){.entry .row svg{display:none}}
+
+.silk-fold{position:absolute;z-index:8;pointer-events:none;inset:0 34%;will-change:transform,opacity;opacity:0;
+  background:linear-gradient(90deg,transparent,#6f432a12 32%,#9f734736 47%,#fffce3a6 56%,#fff9e21c 77%,transparent)}
+#spread.touch-swipe{overflow:hidden}
+
+#count{padding:0 .24em;border-radius:1em}
+.stepper.action:not(:disabled):hover{transform:none;filter:none}
+@media(max-height:440px) and (orientation:landscape){
+  .stepper.action button{min-height:30px;width:34px}
+  .right .stepper{font-size:clamp(11px,3.1dvh,15px)}
+}
+
+#deskActions #tip:disabled{cursor:default;opacity:1;pointer-events:none}

@@ -4,7 +4,9 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { AnimationClip, VectorKeyframeTrack, QuaternionKeyframeTrack, NumberKeyframeTrack } from 'three'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
-import { flowers } from '../src/catalog.ts'
+import { flowers as printed } from '../src/catalog.ts'
+import { goldenRose } from '../src/secret.ts'
+const flowers = [...printed, goldenRose]
 import { createFlower, disposeTree } from '../src/botany.ts'
 
 // The binary GLTFExporter path needs only this part of the browser FileReader.
