@@ -25,12 +25,6 @@ try {
   assert.equal(await text('#cover .subtitle'),'For you :)')
   assert.equal(await page.locator('#macro').count(),0)
   assert.equal(await page.evaluate(()=>localStorage.getItem('floriography.discoveries')),null)
-  await tap('#cover')
-  await page.waitForSelector('body:not(.show-cover) #volume:not(.opening) #portrait')
-  assert.equal(await text('#name'),'Red Rose')
-  await page.evaluate(()=>document.fonts.ready)
-  assert.equal(await text('#dari'),'گل مرسل سرخ')
-  assert.ok(await page.locator('#dari[lang="fa-AF"][dir=rtl]').isVisible())
   const cdp=await page.context().newCDPSession(page)
   const touch=(type,points=[])=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y],id)=>({x,y,id}))})
   const drag=async (a,b,cancel=false)=>{
@@ -38,6 +32,25 @@ try {
     for(let i=1;i<=5;i++)await touch('touchMove',[[a+(b-a)*i/5,402]])
     await touch(cancel?'touchCancel':'touchEnd')
   }
+  const checkOpening=async (keyboard=false)=>{
+    await page.waitForSelector('body:not(.show-cover) #volume:not(.opening) #portrait')
+    assert.equal(await text('#name'),'Red Rose')
+    const focus=await page.locator('#portrait').evaluate(el=>[
+      document.activeElement===el, el.matches(':focus-visible'), getComputedStyle(el).outlineStyle,
+    ])
+    assert.deepEqual(focus,keyboard?[true,true,'solid']:[false,false,'none'])
+  }
+  // A swipe as the very first gesture exercises different focus behaviour
+  // in mobile Chromium than a tap followed by a swipe.
+  await drag(310,97)
+  await checkOpening()
+  await page.reload()
+  await page.waitForSelector('body.show-cover #cover')
+  await tap('#cover')
+  await checkOpening()
+  await page.evaluate(()=>document.fonts.ready)
+  assert.equal(await text('#dari'),'گل مرسل سرخ')
+  assert.ok(await page.locator('#dari[lang="fa-AF"][dir=rtl]').isVisible())
   await drag(310,97,true)
   await settled()
   assert.equal(await text('#name'),'Red Rose')
@@ -111,10 +124,18 @@ try {
   await tap('#encore')
   await tap('#return')
   await page.waitForSelector('body:not(.tabletop)')
+  assert.equal(await page.locator('#portrait').evaluate(el=>getComputedStyle(el).outlineStyle),'none')
   await page.reload()
   await page.waitForFunction(()=>document.querySelector('#count').textContent==='9')
   assert.equal(await text('#pageTotal'),'52')
   await page.waitForSelector('body.show-cover #cover')
+  await page.keyboard.press('ArrowRight')
+  await checkOpening(true)
+  await drag(310,97)
+  await settled()
+  assert.equal(await text('#name'),'Peony')
+  assert.equal(await page.locator('#portrait').evaluate(el=>getComputedStyle(el).outlineStyle),'none')
+  console.log('Cover swipe, tap, keyboard focus and switch back to touch passed')
   assert.deepEqual(errors,[])
   console.log('Offline zoom, counts, basket, stem exchange, ending and reload passed')
 }finally{

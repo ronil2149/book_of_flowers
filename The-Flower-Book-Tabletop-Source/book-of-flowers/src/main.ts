@@ -32,6 +32,13 @@ const modal = document.querySelector('dialog')!,
 const portrait = el('portrait'),
   tip = el('tip'),
   pick = el('pick')
+// A cover swipe can leave :focus-visible active on a programmatically
+// focused button. Only move focus between book views for keyboard readers.
+let usingKeyboard = false
+document.addEventListener('keydown', () => { usingKeyboard = true }, true)
+function focusForKeyboard(target: HTMLElement) {
+  if (usingKeyboard) target.focus({ preventScroll: true })
+}
 const entries = modal.querySelector('.entries') as HTMLElement
 const store = 'hey-you.stems.v2'
 const chosen = new Stems()
@@ -158,7 +165,7 @@ function lift(after?: () => void) {
   table.leave(() => {
     locked = false
     show(page)
-    portrait.focus({ preventScroll: true })
+    focusForKeyboard(portrait)
     after?.()
   })
 }
@@ -260,7 +267,7 @@ function toCover() {
   if (cover) return openBook()
   sound.play('close')
   screen('cover')
-  el('cover').focus({preventScroll:true})
+  focusForKeyboard(el('cover'))
   appear()
 }
 function openBook() {
@@ -273,7 +280,7 @@ function openBook() {
   }
   show(page)
   if(!fromCover)return appear()
-  portrait.focus({preventScroll:true})
+  focusForKeyboard(portrait)
   if(reduceMotion.matches)return
   // The same jacket is used for the opening and the closing shot. Only
   // composite its transform while opening, leaving the page canvas still.
@@ -341,7 +348,12 @@ function assemble() {
 // page before measuring the new drag. Interrupting a drag still cancels it.
 let settling:gsap.core.Tween|undefined
 document.addEventListener('pointerdown',e=>{
-  if(e.isPrimary && !gesture && settling && e.pointerType!=='mouse')settling.progress(1)
+  if (!e.isPrimary) return
+  usingKeyboard = false
+  // Switching from keys to a swipe doesn't blur the old button by itself.
+  const active = document.activeElement
+  if (active instanceof HTMLElement && active.matches('#portrait, #cover')) active.blur()
+  if(!gesture && settling && e.pointerType!=='mouse')settling.progress(1)
 },true)
 function nextBy(d: number, dragging = false, grab = 1) {
   if (locked || modal.open) return

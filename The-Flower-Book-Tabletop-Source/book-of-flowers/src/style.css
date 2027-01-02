@@ -105,7 +105,9 @@ h1.wide{font-size:7.43cqh}
 :is(#picture,[data-print=picture]),:is(#picture,[data-print=picture]) canvas,:is(#picture,[data-print=picture]) img,.specks{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 :is(#picture,[data-print=picture]){filter:drop-shadow(2px 4px 2.5px #64463138) saturate(.96) contrast(1.045);transform:scale(.945);transition:filter .65s,transform .8s cubic-bezier(.2,.72,.2,1);mix-blend-mode:multiply}
 :is(#portrait,[data-print=portrait]).opened :is(#picture,[data-print=picture]){filter:drop-shadow(1.6cqh 2.3cqh 1.6cqh #53321950) contrast(1.075);transform:scale(1.05);mix-blend-mode:normal}
-:is(#portrait,[data-print=portrait]):not(.opened):hover :is(#picture,[data-print=picture]){transform:scale(.979)}
+@media (hover:hover) and (pointer:fine){
+  :is(#portrait,[data-print=portrait]):not(.opened):hover :is(#picture,[data-print=picture]){transform:scale(.979)}
+}
 .specks{overflow:visible}
 .specks b{position:absolute;color:#b88332;pointer-events:none;font-size:2.6cqh;opacity:0;animation:dust 1.8s .3s both}
 @keyframes dust{0%{opacity:0;transform:translateY(5cqh) scale(0)}25%{opacity:.95}100%{opacity:0;transform:translateY(-12cqh) rotate(150deg) scale(.7)}}
