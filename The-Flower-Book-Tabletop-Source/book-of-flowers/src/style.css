@@ -1,5 +1,6 @@
 @import './motion.css';
 @import './cover.css';
+@font-face{font-family:'Noto Naskh Arabic';font-weight:400;font-display:swap;src:url('./media/NotoNaskhArabic-Regular.woff') format('woff')}
 @font-face{font-family:'Cormorant Garamond';font-weight:500;src:url('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2')}
 @font-face{font-family:'Cormorant Garamond';font-weight:500;font-style:italic;src:url('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2')}
 @font-face{font-family:'Cormorant Garamond';font-weight:600;src:url('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2')}
@@ -89,7 +90,10 @@ h1{margin:4.3cqh 0 1.1cqh;width:98%;text-wrap:balance}
 h1.long{font-size:8.7cqh}
 h1.wide{font-size:7.43cqh}
 :is(#latin,[data-print=latin]){font:italic 500 4.3cqh/1.24 var(--serif);color:#825c42}
+.dari{font:400 4.6cqh/1.36 'Noto Naskh Arabic',serif;color:#72333a;margin-top:.7cqh;white-space:nowrap}
+.dari:empty{display:none}
 .flourish{width:29cqh;height:4cqh;color:#aa7739;margin:4.1cqh 0 3.2cqh}
+.information .dari:not(:empty)+.flourish{margin:2.1cqh 0 2.7cqh}
 .flourish svg{width:100%;height:100%}
 :is(#verse,[data-print=verse]){font:italic 500 4.47cqh/1.23 var(--serif);color:#462821;max-width:53.5cqh;text-wrap:balance}
 .signet{color:#927334;width:14.5cqh;height:8.8cqh;margin-top:5.7cqh}
@@ -156,6 +160,8 @@ input{font:400 16px Jost,sans-serif;color:var(--ink);background:#fff8edaf;width:
 .entry.active,.entry:hover{background:#dfbf8626}
 .row{justify-content:flex-start;flex:1;padding:11px 6px;gap:12px;font:600 23px/1.1 var(--serif);text-align:left}
 .row b{font:400 12px Jost,sans-serif;color:#956429}
+.row bdi{display:block;margin-top:.16em;font:400 17px/1.32 'Noto Naskh Arabic',serif;color:#774537;white-space:normal}
+.inside input[type=search]{font-family:Jost,'Noto Naskh Arabic',sans-serif;line-height:1.5}
 .row svg{width:30px;height:32px;flex-shrink:0}
 .entry>button:last-child{color:var(--wine);height:43px;width:43px}
 .entry button[aria-pressed=true] .icon{fill:var(--wine)}
@@ -186,19 +192,20 @@ input{font:400 16px Jost,sans-serif;color:var(--ink);background:#fff8edaf;width:
   .ribbon svg{height:3cqh}
   .left{inset:0 0 0 0;pointer-events:none}
   .information{position:absolute;inset:0;width:100%;padding:0}
-  :is(#plate,[data-print=plate]){position:absolute;top:5.7%;font-size:clamp(9px,1.6cqh,13px)}
+  :is(#plate,[data-print=plate]){position:absolute;top:5.15%;font-size:clamp(9px,1.6cqh,13px)}
   :is(#plate,[data-print=plate]):before,:is(#plate,[data-print=plate]):after{width:2.5cqh}
-  h1,h1.long,h1.wide{position:absolute;margin:0;top:9.6%;font-size:min(7.15cqh,12.9cqw);line-height:1}
+  h1,h1.long,h1.wide{position:absolute;margin:0;top:8.7%;font-size:min(7.15cqh,12.9cqw);line-height:1}
   h1.long{font-size:min(6.2cqh,10.5cqw)}
   h1.wide{font-size:min(5.9cqh,9.3cqw)}
-  :is(#latin,[data-print=latin]){position:absolute;top:17.7%;font-size:3.25cqh}
+  :is(#latin,[data-print=latin]){position:absolute;top:16.15%;font-size:min(3.25cqh,5.9cqw)}
+  .information .dari{position:absolute;top:20.4%;margin:0;font-size:3.75cqh}
   .flourish,.signet{display:none}
   :is(#verse,[data-print=verse]){position:absolute;bottom:21%;width:80%;font-size:min(3.2cqh,5.7cqw);line-height:1.07}
   :is(#meaning,[data-print=meaning]){position:absolute;bottom:16.3%;font-size:clamp(9px,1.63cqh,13px)}
   .right{inset:0;pointer-events:none}
   .right button{pointer-events:auto}
-  :is(#portrait,[data-print=portrait]){position:absolute;top:22%;height:39%;width:86%}
-  :is(#tip,[data-print=tip]){position:absolute;top:61%;height:5.55%;font-size:clamp(9px,1.71cqh,13px)}
+  :is(#portrait,[data-print=portrait]){position:absolute;top:25.8%;height:36%;width:86%}
+  :is(#tip,[data-print=tip]){position:absolute;top:61.8%;height:5.55%;font-size:clamp(9px,1.71cqh,13px)}
   .right .action{position:absolute;bottom:5.2%;height:7.95cqh;min-width:63%;font-size:clamp(14px,2.72cqh,19px);min-height:36px;margin:0}
   .show-bouquet :is(#portrait,[data-print=portrait]){top:21%;height:48%}
   .show-bouquet :is(#tip,[data-print=tip]){top:69%}

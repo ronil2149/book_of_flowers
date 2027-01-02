@@ -115,7 +115,7 @@ export class Stage {
     const w = this.slot.clientWidth,
       h = this.slot.clientHeight
     if (!w || !h) return
-    this.pixelScale = this.gl ? Math.min(this.touch.matches ? (this.grounded ? 1.65 : 1.45) : 2, Math.max(1.25, devicePixelRatio)) : Math.min(1.4, devicePixelRatio)
+    this.pixelScale = this.gl ? Math.min(this.touch.matches ? (this.zoom>1 ? 2 : this.grounded ? 1.7 : 1.45) : 2, Math.max(1.25, devicePixelRatio)) : Math.min(1.4, devicePixelRatio)
     this.setSize(Math.round(w * this.pixelScale), Math.round(h * this.pixelScale))
     if(render)this.paint()
   }
@@ -438,7 +438,7 @@ export class Stage {
     ctx.fillText('A bouquet for you', 675, 1465)
     ctx.font = '500 23px Jost, sans-serif'
     ctx.fillStyle = '#8c642d'
-    ctx.fillText('✦     F L O R I O G R A P H Y     ✦', 675, 1541)
+    ctx.fillText('✦     A   B O O K   O F   F L O W E R S     ✦', 675, 1541)
     this.camera.zoom=zoom
     this.pan.copy(pan)
     this.grounded = wasGrounded

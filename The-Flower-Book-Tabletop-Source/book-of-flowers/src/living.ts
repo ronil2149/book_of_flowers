@@ -54,7 +54,9 @@ function veinAtlas() {
       const stripe = Math.sin(394 * flow + Math.sin(30 * u - 2 * v)) + 0.7 * Math.cos(654 * flow)
       const j = y * pitch + x
       const relief = x < width ? field[j] : rib * 0.8 + 0.22 * Math.cos(160 * flow)
-      const value = 236 - 42 * relief + stripe * 4 + (uniform() - 0.5) * 13
+      // Fine, slightly wandering longitudinal cells break up the broader ribs.
+      const cell = Math.sin(284*flow+1.41*Math.sin(31*u+12*v)+.42*Math.sin(37*v-12*u))
+      const value = 238 - 46 * relief + stripe * 3.3 + cell*3.2 + (uniform() - 0.5) * 14
       const k = 4 * j
       pixels[k] = pixels[k + 1] = pixels[k + 2] = Math.min(255, Math.round(value))
       pixels[k + 3] = 255
@@ -105,7 +107,8 @@ const scattering = `
       backlight += directionalLights[k].color * lightWrap * lightWrap;
     }
   #endif
-  float thin = 0.036 + 0.22 * smoothstep(0.0,1.0,vTissue.x);
+  // Densely pigmented bases scatter less than the thin margin.
+  float thin = 0.027 + 0.185 * smoothstep(0.0,1.0,vTissue.x);
   vec3 tint = sqrt(max(vec3(0.0), diffuseColor.rgb));
   outgoingLight += (tint * 0.32 + diffuseColor.rgb * 0.68) * vec3(1.0,0.87,0.77) * thin * backlight;
   outgoingLight += (0.023 + 0.095 * vTissue.x) * grazing*grazing*grazing * tint;
@@ -113,7 +116,7 @@ const scattering = `
     // A clear lens takes its hue from the petal directly beneath it. Strong
     // reflections on its outer rim and a tiny bright caustic give it depth.
     vec3 N = normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0);
-    float facing = abs(dot(sight,N));
+    float facing = clamp(abs(dot(sight,N)),0.0,1.0);
     vec3 R = reflect(-sight,N);
     float rim = 0.025 + 0.82 * pow(1.0 - facing, 3.5);
     vec3 shine = vec3(0.0);
@@ -135,7 +138,7 @@ export function petalSurface() {
   if (typeof document === 'undefined') return mat
   mat.name = 'Petal silk'
   mat.map = mat.bumpMap = veinAtlas()
-  mat.bumpScale = 0.021
+  mat.bumpScale = 0.024
   mat.onBeforeCompile = shader => {
     shader.uniforms.bloomWeather = weather
     shader.vertexShader = 'attribute vec4 blade; uniform vec2 bloomWeather; varying vec2 vTissue;\n' +
@@ -144,5 +147,28 @@ export function petalSurface() {
       shader.fragmentShader.replace('#include <opaque_fragment>', scattering + '\n#include <opaque_fragment>')
   }
   mat.customProgramCacheKey = () => 'petal-fibre-v3'
+  return mat
+}
+
+// A thin green leaf glows faintly when viewed against the key light.
+// The vertex-colour variation in each species also tints the transmitted light.
+export function leafSurface() {
+  const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.63})
+  if(typeof document==='undefined')return mat
+  mat.name='Leaf and stalk'
+  mat.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `
+      #if NUM_DIR_LIGHTS > 0
+        vec3 transmission=vec3(0.);
+        for(int i=0;i<NUM_DIR_LIGHTS;i++) {
+          float behind=max(0., -dot(normal,directionalLights[i].direction));
+          transmission+=directionalLights[i].color*behind*behind;
+        }
+        outgoingLight += diffuseColor.rgb * vec3(.156,.184,.078)*transmission;
+      #endif
+      #include <opaque_fragment>
+    `)
+  }
+  mat.customProgramCacheKey=()=> 'leaf-transmission-v1'
   return mat
 }

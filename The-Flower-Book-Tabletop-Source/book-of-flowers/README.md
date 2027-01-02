@@ -1,16 +1,25 @@
-# Floriography
-### A Book of Things I Couldn’t Say
+# A Book of Flowers
 
-A pocket garden with 51 illustrated pages, one hidden rose and a florist’s worktable. The book opens to the red rose. The emblem at the upper left takes you to the cover, where you can write a dedication.
+*For you :)*
+
+A pocket garden with 51 illustrated pages, one hidden rose and a florist’s worktable. The book starts on its burgundy cover. Select **Open the book** or swipe to open the first page. The title at the upper left takes you back to the cover. Write a dedication there, or reopen the current page.
 
 ## Open the book
 
 Open **A_Book_Of_Flowers.html** in the repository root in a recent browser. This single file includes the 3D book, textures, type, ambient sounds and piano. It works offline. On a phone you can also open the [hosted book](https://thebook-two.vercel.app). To edit the project, work in the folder containing this README and package.json.
 
+## Flower names in Dari
+
+Each page shows the English name, the scientific name in italics, then the Dari name in Noto Naskh Arabic. The font is embedded for offline reading. Open **Index** and search for **زنبق** to find Iris or **بابونه** to find Chamomile. English names, botanical names and meanings remain searchable. The index accepts both Persian and Arabic keyboard variants of yeh and kaf, optional marks and half-spaces.
+
+The names use Afghan terms where available, with shared Persian garden names and loanwords for some imported plants. Regional names can vary. References include [the Afghan nursery catalogue](https://anngo.org.af/Catalogue/Catalogue_Dari_2013.pdf#page=114) for Dahlia and Jasmine, [the Ministry of Agriculture](https://www.mail.gov.af/ps/node/2806) for Sunflower, [the Afghan dictionary](https://www.afghan-german.net/upload/Tahlilha_PDF/hossainy_a_marefi_gule_shaqaaiq_in_qka.pdf) for Tulip, Poppy and Anemone, and [Pl@ntNet](https://identify.plantnet.org/fa/useful/species/Cosmos%20bipinnatus%20Cav./data) for Cosmos.
+
+To change a local name, edit the third argument of its `plate()` entry in `src/catalog.ts` or the Golden Rose’s `dari` field in `src/secret.ts`. Keep the English name and the ID unchanged to preserve saved bouquets and links. Rebuild after making edits.
+
 ## Take a first tour
 
 1. Tap the rose. The book settles flat and the flower grows from the spine. Drag to turn it. The open flower holds its pose when tapped. Double-tap the rose for a shower of petals. The left page explains the flower’s meaning. On phones the explanation sits below the illustration.
-2. Pinch, scroll the mouse wheel or use **+** at the right to inspect the bloom in the brass lens. Drag to pan. Tap the magnification readout or the flower to return to normal size. **Back to book** lifts the book to the same page.
+2. Pinch or scroll over the flower to inspect it in the brass lens. Drag to pan. Tap the flower to reset the view. The same gestures work on the bouquet. **Back to book** lifts the book to the same page.
 3. Use the **+** under the red rose seven times. In the index, go to **05 · Chamomile**. Add two more stems. Give the butterfly a moment to arrive. The tiny cup on the printed page opens another surprise.
 4. Open **My bouquet**. You can edit counts, write a letter, open the flower shop or make the bouquet immediately. Up to **120 stems** fit. Repeated stems vary in size, pose, hue and opening. To change their positions, choose the four-arrow icon, then drag one number to another or tap two numbers. Tap the icon again to finish.
 5. The wand opens the designer. Choose a wrap, vase, basket or box. Wrapped bouquets offer ivory, kraft, black and vellum. Pick a ribbon colour, satin, linen or velvet, foliage and a tag. Apply to see the arrangement. The download button saves the bouquet at its current angle as a **1350 × 1650 PNG**.
@@ -46,7 +55,7 @@ Use the quill to write a letter. **Let the flowers speak** suggests an editable 
 
 Swipe on a phone or use the arrows. Desktop readers can pull either corner to vary the curl. A cancelled gesture returns to the same page. Touch devices animate only the print and a shaded crease, and prepare nearby prints on idle when supported. The tabletop replaces the small phone mesh with the full specimen. Repeated stems share geometry. Arrangements of one to five stems have individual layouts. Medium arrangements mix colours around a central bloom. Larger bouquets use a spiral. The wrapper, leaves and fillers adjust to the number and silhouette of the blooms. The bouquet message and the editor for personal letters are independent of the symbolic text on the flower pages.
 
-Left and right arrows turn pages or rotate the open specimen. Home and End jump to the first and last entries. In 3D, use **+**, **−**, **0** to zoom and reset. Escape leaves editing, zoom, a panel or the tabletop. Add `#cover` or `#page=5` to open a specific view. The system’s reduced motion preference skips animation. The 3D surface effects, subtle wind and visitors use WebGL 2. The software fallback can be slower, with simpler surfaces and lighting.
+Left and right arrows turn pages or rotate the open specimen. Home and End jump to the first and last entries. In 3D, use **+**, **−**, **0** to zoom and reset. Escape leaves editing, zoom, a panel or the tabletop. An ordinary visit or reload opens the cover. A direct link like `#page=5` opens Chamomile. A gift opens at its wax seal. The system’s reduced motion preference skips animation. The 3D surface effects, subtle wind and visitors use WebGL 2. The software fallback can be slower, with simpler surfaces and lighting.
 
 ## Edit and build
 
@@ -81,6 +90,7 @@ Set `CHROMIUM_PATH` to use an installed Chromium executable. Append `--software`
 | Files in src | Purpose |
 | --- | --- |
 | catalog.ts, secret.ts | Names, palettes, forms, short meanings and symbolism, Golden Rose and daily selection |
+| foliage.ts, clusters.ts, sprays.ts | Leaf shape and placement, spike and bell flowers, branched groups of blooms |
 | botany.ts, living.ts, visitors.ts | Curved petals, buds, stamens, pollen, veins, wind, dew, light transmission, butterfly and falling petals |
 | stage.ts, viewer.ts, fallback.ts | Rendering, zoom, rotation, camera, printing, shadows, stem handles, ending and software rendering |
 | stems.ts, composition.ts, arrangement.ts, sprigs.ts, vessels.ts | Counts, placement, bloom variation, foliage, materials, containers, ribbon and tag |
@@ -89,8 +99,14 @@ Set `CHROMIUM_PATH` to use an installed Chromium executable. Append `--software`
 | letters.ts, gift.ts, gift.css | Editable verses, envelope, opening time, sharing and reminders |
 | style.css, motion.css, table.css, cover.css, edition.css | Typography, materials, responsive layout, light and motion |
 
+## Flower studies
+
+Each of the 51 flower pages and the Golden Rose has a foliage profile and a detailed flowering model. The leaves unfold from their own stem attachment points. Some plants, including the iris, retain long leaves. Bouquet counts refer to selected stems. One stem of jasmine, cherry blossom, Sweet William or forget-me-not carries several blooms.
+
+See [the reference notes](PHOTO-REFERENCES.md) for the design of the specimens. The proportions are adapted to the page. The plants share the same viewing space, so their apparent sizes do not represent a common physical scale.
+
 ## Blender and credits
 
 Run `npm run models` to export 52 independent GLBs to `models/`. Each opens in bloom and contains a 2.8-second **Grow** action. The browser adds shader effects and visitors at runtime. GLBs contain geometry, vertex colours and animation. Editing a GLB does not change the procedural source. The prebuilt wrap is `src/wrap.glb`. To regenerate it with Blender 4.3 or newer use `blender -b -t 4 -P art/wrap.py`. This overwrites the wrap.
 
-The flowers are procedural artistic studies. See [PHOTO-REFERENCES.md](PHOTO-REFERENCES.md) for botanical references. The meanings in this book are creative interpretations of flower symbolism. The cover and paper adapt Ronil’s original prototype. The rooms, piano and ambient sounds were generated for the book. Source licensing is in LICENSE. Third-party notices for Three.js, GSAP, Dancing Script, Cormorant Garamond and Jost live in notices/ and travel with the HTML.
+The flowers are procedural artistic studies. See [PHOTO-REFERENCES.md](PHOTO-REFERENCES.md) for botanical references. The meanings in this book are creative interpretations of flower symbolism. The cover and paper adapt Ronil’s original prototype. The rooms, piano and ambient sounds were generated for the book. Source licensing is in LICENSE. Third-party notices for Three.js, GSAP, Dancing Script, Cormorant Garamond, Noto Naskh Arabic and Jost live in notices/ and travel with the HTML.

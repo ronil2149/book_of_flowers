@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { defineConfig, normalizePath } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
-const docs = ['LICENSE','notices/Dancing-Script.txt','notices/Three.txt','notices/GSAP.txt','notices/Jost.txt','notices/Cormorant-Garamond.txt']
+const docs = ['LICENSE','notices/Dancing-Script.txt','notices/Three.txt','notices/GSAP.txt','notices/Jost.txt','notices/Cormorant-Garamond.txt','notices/Noto-Naskh-Arabic.txt']
 const credits = docs.map(file => file + '\n\n' + readFileSync(file,'utf8')).join('\n\n')
 
 // Keep the personal soundtrack out of the public build and Git history.

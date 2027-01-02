@@ -4,9 +4,9 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
   <meta name="theme-color" content="#23100e"/>
-  <title>Floriography · A Book of Things I Couldn’t Say</title>
+  <title>A Book of Flowers · For you :)</title>
 </head>
-<body>
+<body class="show-cover">
   <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2m0-15.6-2.2 2.2M6.4 17.6l-2.2 2.2M17.5 12a5.5 5.5 0 1 1-11 0 5.5 5.5 0 1 1 11 0"/></symbol>
@@ -38,7 +38,7 @@
   </svg>
   <div id="room" aria-hidden="true"><div id="wood"></div><div id="climate"></div><div id="dust"></div></div>
   <header>
-    <button id="brand" aria-label="Show book cover" title="Book cover"><svg><use href="#mark"/></svg><span>Floriography</span></button>
+    <button id="brand" aria-label="Show book cover" title="Book cover"><svg><use href="#mark"/></svg><span>A Book of Flowers</span></button>
     <nav>
       <button id="write" aria-label="Write a letter" title="Write a letter"><svg aria-hidden="true" class="icon"><use href="#i-pen"/></svg><span>Write a letter</span></button>
       <button id="index" aria-label="Flower index"><svg class="icon"><use href="#list"/></svg><span>Index</span></button>
@@ -49,7 +49,7 @@
     <section id="volume" aria-label="The Flower Book">
       <div class="binding"></div><i aria-hidden="true" id="lady"></i>
       <div class="sheets"></div>
-      <div class="paper" id="spread">
+      <div class="paper" id="spread" inert>
         <div class="frame" aria-hidden="true"></div>
         <div class="gutter"></div>
         <div class="ribbon" aria-hidden="true"><svg><use href="#mark"/></svg></div>
@@ -58,6 +58,7 @@
             <div id="plate" class="caps"></div>
             <h1 id="name"></h1>
             <p id="latin"></p>
+            <p id="dari" class="dari" lang="fa-AF" dir="rtl"></p>
             <div class="flourish" aria-hidden="true"></div>
             <p id="verse"></p>
             <div class="signet" aria-hidden="true"></div>
@@ -78,20 +79,15 @@
       </div>
       <div class="page-block" aria-hidden="true"></div>
       <div id="fold" aria-hidden="true" inert></div>
-      <button id="cover" aria-label="Open the book">
+      <button id="cover" aria-label="A Book of Flowers. For you. Open the book">
         <span class="frame"></span><span class="caps">A collection of <span id="coverTotal">51</span> flowers</span>
-        <span class="emblem"></span><span class="hey">Floriography</span><span class="subtitle">A Book of Things I Couldn’t Say</span>
+        <span class="emblem"></span><span class="hey">A Book of Flowers</span><span class="subtitle">For you :)</span>
         <span class="open-label">Open the book <svg class="icon"><use href="#arrow"/></svg></span>
       </button>
     </section>
     <div id="exhibit"><div class="halo"></div></div>
     <div class="table-caption" aria-hidden="true"></div>
   </main>
-  <aside id="macro" aria-label="Zoom">
-    <button id="near" aria-label="Zoom in">+</button>
-    <button id="lifeSize" aria-label="Reset zoom">1×</button>
-    <button id="far" aria-label="Zoom out">−</button>
-  </aside>
   <footer>
     <button id="sound" aria-label="Turn on sound" aria-pressed="false"><svg aria-hidden="true" class="icon"><use href="#i-sound"/></svg><span>Sound off</span></button>
     <button id="place" aria-label="Light, seasons and discoveries"><svg aria-hidden="true" class="icon"><use href="#i-sun"/></svg><span>Golden hour</span></button>
@@ -116,7 +112,7 @@
       <button class="close" aria-label="Close"><svg class="icon"><use href="#x"/></svg></button>
       <p class="caps" id="subheading"></p>
       <h2 id="headline"></h2>
-      <input aria-label="Search flowers" type="search" placeholder="Find a flower…" autocomplete="off"/>
+      <input aria-label="Search by English, scientific or Dari name, or meaning" type="search" dir="auto" placeholder="Find a flower…" autocomplete="off"/>
       <div class="entries"></div>
       <p id="empty"></p>
       <div id="basketTools"><button id="tailor"><svg aria-hidden="true" class="icon"><use href="#i-wand"/></svg>Choose wrap &amp; ribbon</button><button id="giftNote"><svg aria-hidden="true" class="icon"><use href="#i-pen"/></svg>Add a letter</button></div>

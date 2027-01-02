@@ -62,23 +62,30 @@ function butterfly() {
 function petal() {
   const g=new T.PlaneGeometry(1,1,9,12)
   const attr=g.attributes.position
+  const shades=[]
   for(let i=0;i<attr.count;i++) {
     const u=attr.getX(i)*2,v=attr.getY(i)+.5
+    const edge=.66+.34*v+.063*cos(7*u+2*v)
+    shades.push(edge*1.12,edge,edge*.94)
     attr.setXYZ(i,u*.127*Math.pow(Math.max(0,sin(PI*v**1.36)),.48),.26*(v-.5),
       .048*(u*u+sin(v*PI))+.011*cos(u*5)*v)
   }
+  g.setAttribute('color',new T.Float32BufferAttribute(shades,3))
   g.computeVertexNormals()
-  return new T.Mesh(g,new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.7}))
+  return new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.7}))
 }
 
 export class Visitors {
   root=new T.Group()
   private visitor=butterfly()
-  private petals=Array.from({length:19},()=>({leaf:petal(),start:-100,offset:0}))
+  private petals=Array.from({length:19},()=>({leaf:petal(),start:-100,offset:0,origin:V()}))
   private perch=V()
   private since=-100
   private nextFall=0
-  private start=V()
+  private flower?:T.Group
+  private releasePoints:T.Vector3[]=[]
+  private fallWidth=1
+  private fallLength=1
   private f?:Flower
   private index=0
   constructor(){
@@ -88,7 +95,7 @@ export class Visitors {
   }
   reset(){
     this.root.children.forEach(o=>o.visible=false)
-    this.since=-100;this.f=undefined
+    this.since=-100;this.f=undefined;this.flower=undefined;this.releasePoints.length=0
     this.petals.forEach(item=>item.start=-100)
   }
   settle(head:T.Group,f:Flower){
@@ -99,7 +106,26 @@ export class Visitors {
     this.nextFall=this.since+5.4
     const box=new T.Box3().setFromObject(head)
     const centre=box.getCenter(V()),span=box.getSize(V())
-    this.start.copy(centre).add(V(-.17*span.x,.12*span.y,span.z*.43))
+    this.flower=head
+    // Find actual open petal margins in the flower's local frame. When the
+    // reader rotates the stem, sample them again in the new world pose.
+    const inv=head.matrixWorld.clone().invert()
+    head.traverse(o=>{
+      if(!(o instanceof T.Mesh))return
+      const {position,blade}=o.geometry.attributes
+      if(!blade)return
+      const relative=inv.clone().multiply(o.matrixWorld)
+      const stride=Math.max(1,Math.floor(position.count/260))
+      for(let i=0;i<position.count;i+=stride)
+        if (blade.getZ(i)>.68&&blade.getW(i)===0&&blade.getY(i)>.02)
+          this.releasePoints.push(V().fromBufferAttribute(position,i).applyMatrix4(relative))
+    })
+    if(!this.releasePoints.length)this.releasePoints.push(centre.clone().applyMatrix4(inv))
+    const scale=({lavender:.32,'forget-me-not':.45,lilac:.39,'sweet-william':.48,
+      hydrangea:.52,hyacinth:.48,delphinium:.49,foxglove:.64,bluebell:.56,
+      lupine:.47,jasmine:.54,'cherry-blossom':.76} as Record<string,number>)[f.id]??1
+    this.fallLength=scale*(f.form==='daisy'?1.18:1)
+    this.fallWidth=scale*Math.min(1.5,Math.max(.33,1.52*f.width))
     if(!['sunflower','daisy','chamomile','lavender','cosmos','lilac','aster','peony','zinnia','hydrangea','golden-rose'].includes(f.id))return
     const ray=new T.Raycaster()
     for(const x of [.2,.08,0]){
@@ -117,6 +143,11 @@ export class Visitors {
     for(let k=0;k<n;k++){
       const item=this.petals[this.index++%this.petals.length]
       item.start=now+k*.061;item.offset=this.index*2.4
+      if(this.flower){
+        const pick=Math.floor(this.releasePoints.length*((this.index*.61803)%1))
+        item.origin.copy(this.releasePoints[pick])
+        this.flower.localToWorld(item.origin)
+      }
       item.leaf.material.color.set(colour||this.f?.color||'#db3556')
     }
   }
@@ -140,17 +171,18 @@ export class Visitors {
       this.shed(1)
       this.nextFall=now+12.5+sin(now)*3
     }
-    for(const {leaf,start,offset:a} of this.petals){
+    for(const {leaf,start,offset:a,origin} of this.petals){
       const t=now-start
       leaf.visible=t>=0&&t<9.4
       if(!leaf.visible)continue
       const length=3.18+.44*cos(a), p=Math.min(t/length,1)
-      const y=this.start.y*(1-p**1.52)
-      leaf.position.set(this.start.x*.2+sin(a)*.84*(.3+.7*p)+.28*sin(p*8+a)*sin(p*PI),
+      const y=origin.y*(1-p**1.52)
+      leaf.position.set(origin.x*(1-p)+sin(a)*.84*p+.23*sin(p*8+a)*sin(p*PI),
         .02+y+.092*sin(10*p)*sin(p*PI),
-        this.start.z+.17*cos(a)+.1*sin(13*p))
+        origin.z*(1-p)+p*.17*cos(a)+.1*sin(13*p)*sin(p*PI))
       leaf.rotation.set(-1.25+(1-p)*(4*p+1.25*cos(p*13)),(1-p)*sin(a+t*3),a+5*p)
-      leaf.scale.setScalar((.68+.24*sin(a))*(1-smooth((t-7.9)/1.5)))
+      const size=(.74+.19*sin(a))*(1-smooth((t-7.9)/1.5))
+      leaf.scale.set(size*this.fallWidth,size*this.fallLength,size*this.fallLength)
     }
   }
 }

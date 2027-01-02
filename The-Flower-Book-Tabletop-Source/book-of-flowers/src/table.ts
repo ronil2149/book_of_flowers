@@ -101,6 +101,7 @@ export class Table {
       <div class="frame"></div><div class="gutter"></div><div class="ribbon"></div>
       <div class="inscription">
         <span data-print="plate" class="caps"></span><h2></h2><i></i>
+        <span class="dari" lang="fa-AF" dir="rtl"></span>
         <div class="flourish"></div><p></p>
       </div>
       <div class="etching"><img alt=""><span class="caps"></span></div>
@@ -112,6 +113,7 @@ export class Table {
       ['[data-print=plate]', 'plate'],
       ['h2', 'name'],
       ['i', 'latin'],
+      ['.dari', 'dari'],
       ['p', 'verse'],
       ['.etching span', 'meaning'],
     ]) {

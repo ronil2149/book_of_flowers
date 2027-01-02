@@ -95,9 +95,6 @@ export function bindViewer(stage:Stage,target:HTMLElement,hooks:{
     if(hooks.locked()||isMoving)return
     stage.magnify(value,dx,dy)
   }
-  get('near').onclick=()=>magnify(stage.zoom*1.38)
-  get('far').onclick=()=>magnify(stage.zoom/1.38)
-  get('lifeSize').onclick=()=>magnify(1)
   target.addEventListener('wheel',e=>{
     if(hooks.locked()||e.ctrlKey||stage.busy)return
     e.preventDefault()
@@ -106,7 +103,7 @@ export function bindViewer(stage:Stage,target:HTMLElement,hooks:{
   target.addEventListener('pointerdown',e=>{
     if(hooks.locked()||stage.busy||e.button!==0||isMoving)return
     target.setPointerCapture(e.pointerId)
-    if(!fingers.size){multi=false;start={x:e.clientX,y:e.clientY}}
+    if(!fingers.size){multi=false;consumedUntil=0;start={x:e.clientX,y:e.clientY}}
     fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
     if(fingers.size>1){multi=true;lastRose=0}
   })

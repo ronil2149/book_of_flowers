@@ -26,6 +26,7 @@ body.tabletop :is(.browse,.finish){display:none}
 .inscription h2{font-size:9.1cqh;max-width:91%;margin:4cqh 0 2cqh}
 .inscription i{font:italic 500 4.2cqh var(--serif);color:#875d35}
 .inscription .flourish{display:block;margin:3.8cqh 0}
+.inscription .dari:not(:empty)+.flourish{margin:1.8cqh 0 2.8cqh}
 .inscription p{max-width:50cqh;font:italic 500 4.4cqh/1.2 var(--serif);text-wrap:balance}
 .etching{inset:8% 4% 8% 53%;gap:2.2cqh}
 .etching img{width:85%;height:84%;object-fit:contain;filter:saturate(.76) sepia(.32);opacity:.70;mix-blend-mode:multiply}

@@ -1,6 +1,7 @@
 import type { Flower } from './catalog.ts'
 export const goldenRose: Flower = {
   id:'golden-rose', name:'Golden Rose', latin:'Rosa aurea · an imagined cultivar',
+  dari:'گل مرسل طلایی',
   verse:'The golden rose honours a love that deepens with time.',
   meaning:'Lasting love', form:'rose', color:'#efac29', shadow:'#963514', light:'#fff8bf',
   center:'#fce19e', petals:10,layers:6,width:1.12

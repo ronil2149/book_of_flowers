@@ -1,4 +1,4 @@
-# The Flower Book · Photo references
+# A Book of Flowers · References
 
 The links open botanical and photographic references for each plate. Some show a related cultivar. The models are procedural interpretations with original geometry. None of the linked photographs are included in the book or loaded while reading.
 
@@ -55,3 +55,26 @@ The links open botanical and photographic references for each plate. Some show a
 | 49 | [Chocolate Cosmos](https://shop.barnsdalegardens.co.uk/products/cosmos-atrosanguineus-chocolate) | *Cosmos atrosanguineus* |
 | 50 | [Azalea](https://plants.ces.ncsu.edu/plants/rhododendron-indicum/common-name/southern-indian-azalea/) | *Rhododendron* |
 | 51 | [Moonflower](https://plants.ces.ncsu.edu/plants/ipomoea-alba/common-name/moonflower/) | *Ipomoea alba* |
+
+
+## Notes on the flower models
+
+### Leaves and stems
+
+A lavender stem has slim, silver-green leaves in pairs, with a clear stretch of stalk below its flowers. The rose has toothed leaflets, the lupine has a fan of leaflets and the chamomile has branching filaments. The iris retains long sword-like leaves. The water lily has a notch in each floating leaf, while the lotus has cupped leaves.
+
+### Spikes and clusters
+
+* [Lavender](https://plants.ces.ncsu.edu/plants/lavandula-angustifolia/) has alternating whorls, ribbed purple calyces, and pale two-plus-three-lobed lips.
+* [Foxglove](https://plants.ces.ncsu.edu/plants/digitalis-purpurea/) carries nodding, speckled bells along the facing half of the stalk.
+* [Hydrangea](https://plants.ces.ncsu.edu/plants/hydrangea-macrophylla/) has a rounded canopy of four overlapping blue sepals and tiny pale centres.
+* [Lilac](https://plants.ces.ncsu.edu/plants/syringa-vulgaris/) has a tapering panicle of narrow tubes that open to four petals.
+* [Hyacinth](https://plants.ces.ncsu.edu/plants/hyacinthus-orientalis/) has six swept-back lobes on a dense, upright raceme.
+* [Delphinium](https://plantdatabase.kpu.ca/Plant/decv) has a nectar spur, five blue sepals and small white inner petals. See also [Illinois](https://www.life.illinois.edu/help/digitalflowers/Ranunculaceae/24.htm).
+* [Bluebell](https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/plants/wild-flowers/bluebell/) has a curving, one-sided stalk and six turned-up lobes surrounding pale anthers.
+* [Harebell](https://linnet.geog.ubc.ca/Atlas/Atlas.aspx?sciname=Campanula+rotundifolia) has loose branching stems, broad violet bells and pointed lobes.
+* [Lupine](https://linnet.geog.ubc.ca/Atlas/Atlas.aspx?noTransfer=1&sciname=Lupinus+polyphyllus) has whorls of pea-like flowers with upright banners, wings and a keel.
+
+### Branching stems
+
+The branching models use a common attachment point for the cherry blossoms, a crowded cluster for Sweet William, two curling sprays of mixed buds and flowers for the forget-me-not, and a few more widely spaced flowers for jasmine. The named varieties and colours represent individual interpretations. The Golden Rose is an imaginary cultivar.

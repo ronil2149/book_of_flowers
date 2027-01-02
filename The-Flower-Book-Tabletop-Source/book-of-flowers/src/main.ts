@@ -8,7 +8,7 @@ import { load, save, goldenRose } from './secret.ts'
 import { bindViewer, makeEnding } from './viewer.ts'
 import './edition.css'
 import { Table } from './table.ts'
-import { flowers as printed, type Flower } from './catalog.ts'
+import { flowers as printed, type Flower, searchKey } from './catalog.ts'
 import { gsap } from 'gsap'
 import { Stage, reduceMotion } from './stage.ts'
 import { glitter, icon, inkDecorations, miniature, num } from './ornaments.ts'
@@ -46,7 +46,7 @@ const selected = () => Array.from(chosen, (id) => catalog.get(id)!)
 let arrangedIds = ''
 let page = 0,
   final = false,
-  cover = false,
+  cover = true,
   locked = false,
   review = false
 let total = flowers.length
@@ -166,15 +166,12 @@ el('lift').onclick = () => lift()
 
 function syncTip() {
   portrait.classList.toggle('opened',stage.opened)
-  el('lifeSize').textContent=Number(stage.zoom.toFixed(1))+'×'
+  portrait.setAttribute('aria-busy', String(stage.busy))
   body.classList.toggle('zoomed',stage.zoom>1)
-  el('near').toggleAttribute('disabled',stage.busy||stage.zoom>=4.5)
-  el('far').toggleAttribute('disabled',stage.busy||stage.zoom<=1)
   el('moveFlower').toggleAttribute('disabled',stage.busy||chosen.size<=1)
   el('cinema').toggleAttribute('disabled',stage.busy)
   el('design').toggleAttribute('disabled',stage.busy)
   el('give').toggleAttribute('disabled',!stage.opened)
-  el('macro').classList.toggle('ready',stage.opened&&!stage.busy)
   // The hint becomes a passive label once the flower is standing.
   tip.toggleAttribute('disabled',stage.busy || (stage.opened && stage.zoom===1))
   const caption = stage.busy
@@ -235,6 +232,7 @@ function show(i: number, record=true) {
   el('verse').textContent = f.verse
   el('meaning').textContent = f.meaning
   el('latin').textContent = f.latin
+  el('dari').textContent = f.dari
   el('page').firstElementChild!.textContent = num(i + 1)
   el('next').setAttribute('aria-label', i + 1 === total ? 'Finish bouquet' : 'Next flower')
   el('prev').setAttribute('aria-label', i === 0 ? 'Book cover' : 'Previous flower')
@@ -259,21 +257,43 @@ function toCover() {
     lift(toCover)
     return
   }
-  sound.play(cover?'page':'close')
-  if (cover) {
-    show(page)
-  } else screen('cover')
+  if (cover) return openBook()
+  sound.play('close')
+  screen('cover')
+  el('cover').focus({preventScroll:true})
   appear()
 }
 function openBook() {
   if(locked)return
-  if(cover)sound.play('page')
+  const fromCover=cover
+  if(fromCover)sound.play('page')
   if (table.active) {
     lift()
     return
   }
   show(page)
-  appear()
+  if(!fromCover)return appear()
+  portrait.focus({preventScroll:true})
+  if(reduceMotion.matches)return
+  // The same jacket is used for the opening and the closing shot. Only
+  // composite its transform while opening, leaving the page canvas still.
+  locked=true
+  const jacket=el('cover')
+  const single=getComputedStyle(el('spread').querySelector('.gutter')!).display==='none'
+  volume.classList.add('opening')
+  const finish=()=>{volume.classList.remove('opening');locked=false}
+  const timing={duration:single?540:720,easing:'cubic-bezier(.33,.08,.22,1)'}
+  const swing=jacket.animate([
+    {transform:'rotateY(0deg)',opacity:1},
+    {transform:'rotateY(-77deg)',opacity:1,offset:.72},
+    {transform:'rotateY(-100deg)',opacity:0}
+  ],timing)
+  if(!single) volume.animate([
+    {transform:'translateX(-25%)',clipPath:'inset(-18% -8% -20% 49%)'},
+    {transform:'translateX(-20%)',clipPath:'inset(-18% -8% -20% 49%)',offset:.46},
+    {transform:'translateX(0)',clipPath:'inset(-18% -8% -20% -9%)'}
+  ],timing)
+  swing.finished.then(finish,finish)
 }
 function assemble() {
   if (locked) return
@@ -297,6 +317,7 @@ function assemble() {
       ? 'Of all the flowers in this book, my eyes came back to just one.'
       : 'Of all the flowers I could gather, these are the ones that made me think of you.'
   el('latin').textContent = chosen.size === 1 ? 'One flower' : chosen.size + ' flowers'
+  el('dari').textContent = ''
   el('meaning').textContent = 'With love'
   el('status').textContent = 'Your bouquet of ' + chosen.size + ' flowers'
   locked = true
@@ -372,8 +393,9 @@ function nextBy(d: number, dragging = false, grab = 1) {
 }
 
 function renderList() {
+  const query = searchKey(input.value)
   const matches = (review ? [...new Set(selected())] : flowers).filter((f) =>
-    (f.name + ' ' + f.latin + ' ' + f.meaning).toLowerCase().includes(input.value.trim().toLowerCase()),
+    !query || [f.name, f.latin, f.dari, f.meaning].some(value => searchKey(value).includes(query)),
   )
   entries.innerHTML = matches
     .map((f) => {
@@ -392,7 +414,7 @@ function renderList() {
         num(n + 1) +
         '</b>' +
         miniature(f) +
-        f.name +
+        '<span>' + f.name + '<bdi lang="fa-AF" dir="rtl">' + f.dari + '</bdi></span>' +
         '</button><div class="stepper" role="group" aria-label="' + f.name + ' quantity">' +
         step(-1) + '<span>' + count + '</span>' + step(1) + '</div></div>'
       )
@@ -622,7 +644,11 @@ document.addEventListener('keydown', (e) => {
 })
 const start = new URLSearchParams(location.hash.slice(1))
 const initial = Number(start.get('page'))
-show(Number.isInteger(initial) && initial >= 1 && initial <= total ? initial - 1 : 0)
-if (location.hash === '#cover')screen('cover')
+// Explicit links keep their destinations. Until a reader opens the
+// cover, the rose is neither constructed nor marked as discovered.
+if(Number.isInteger(initial) && initial>=1 && initial<=total)show(initial-1)
+else {
+  screen('cover')
+  updateCount()
+}
 gifts.receive()
-
